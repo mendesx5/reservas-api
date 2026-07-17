@@ -1,3 +1,44 @@
+server:
+  port: ${PORT:8080}
+
 spring:
   application:
-    name: reservas-api 
+    name: reservas-api
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USER}
+    password: ${DATABASE_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:480}
+  cors:
+    allowed-origin: ${FRONTEND_URL:http://localhost:5173}
+  reserva:
+    minutos-expiracao-pagamento: ${MINUTOS_EXPIRACAO_PAGAMENTO:30}
+  admin-bootstrap:
+    email: ${ADMIN_EMAIL:}
+    senha: ${ADMIN_PASSWORD:}
+  mercadopago:
+    access-token: ${MERCADOPAGO_ACCESS_TOKEN}
+    webhook-secret: ${MERCADOPAGO_WEBHOOK_SECRET}
+    base-url: ${MERCADOPAGO_BASE_URL:https://api.mercadopago.com}
+    notification-url: ${MERCADOPAGO_NOTIFICATION_URL}
+    success-url: ${FRONTEND_URL:http://localhost:5173}/reserva
+
+logging:
+  level:
+    root: INFO
+    com.reservasapi: INFO

@@ -18,6 +18,8 @@ target/
 *.iws
 *.iml
 *.ipr
+*.log
+*.class
 
 ### NetBeans ###
 /nbproject/private/
@@ -31,3 +33,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+.DS_Store
+.env
+HELP.md
