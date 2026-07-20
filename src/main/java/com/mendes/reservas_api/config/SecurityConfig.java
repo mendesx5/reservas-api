@@ -1,6 +1,7 @@
 package com.mendes.reservas_api.config;
 
 import com.mendes.reservas_api.auth.JwtAuthFilter;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,15 +20,13 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
+@RequiredArgsConstructor
 public class SecurityConfig {
 
     private final JwtAuthFilter jwtAuthFilter;
-    private final String origemPermitida;
 
-    public SecurityConfig(JwtAuthFilter jwtAuthFilter, @Value("${app.cors.allowed-origin}") String origemPermitida) {
-        this.jwtAuthFilter = jwtAuthFilter;
-        this.origemPermitida = origemPermitida;
-    }
+    @Value("${app.cors.allowed-origin}")
+    private final String origemPermitida;
 
     @Bean
     public PasswordEncoder passwordEncoder() {

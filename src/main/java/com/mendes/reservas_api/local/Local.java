@@ -6,11 +6,15 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "local")
+@Getter
+@Setter
 public class Local {
 
     @Id
@@ -31,52 +35,4 @@ public class Local {
 
     @Column(nullable = false)
     private boolean ativo = true;
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getNome() {
-        return nome;
-    }
-
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
-    public String getDescricao() {
-        return descricao;
-    }
-
-    public void setDescricao(String descricao) {
-        this.descricao = descricao;
-    }
-
-    public Integer getCapacidadeMax() {
-        return capacidadeMax;
-    }
-
-    public void setCapacidadeMax(Integer capacidadeMax) {
-        this.capacidadeMax = capacidadeMax;
-    }
-
-    public BigDecimal getPrecoBase() {
-        return precoBase;
-    }
-
-    public void setPrecoBase(BigDecimal precoBase) {
-        this.precoBase = precoBase;
-    }
-
-    public boolean isAtivo() {
-        return ativo;
-    }
-
-    public void setAtivo(boolean ativo) {
-        this.ativo = ativo;
-    }
 }

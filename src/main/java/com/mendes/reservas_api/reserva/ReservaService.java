@@ -21,8 +21,8 @@ import com.mendes.reservas_api.reserva.dto.AdicionalSelecionadoRequest;
 import com.mendes.reservas_api.reserva.dto.ReservaAdminResponse;
 import com.mendes.reservas_api.reserva.dto.ReservaCriadaResponse;
 import com.mendes.reservas_api.reserva.dto.ReservaStatusResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,9 +35,9 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class ReservaService {
-
-    private static final Logger log = LoggerFactory.getLogger(ReservaService.class);
 
     private final ReservaRepository reservaRepository;
     private final ReservaAdicionalRepository reservaAdicionalRepository;
@@ -46,27 +46,9 @@ public class ReservaService {
     private final LocalService localService;
     private final AdicionalService adicionalService;
     private final GatewayPagamentoService gatewayPagamentoService;
-    private final int minutosExpiracaoPagamento;
 
-    public ReservaService(
-            ReservaRepository reservaRepository,
-            ReservaAdicionalRepository reservaAdicionalRepository,
-            PagamentoRepository pagamentoRepository,
-            ClienteRepository clienteRepository,
-            LocalService localService,
-            AdicionalService adicionalService,
-            GatewayPagamentoService gatewayPagamentoService,
-            @Value("${app.reserva.minutos-expiracao-pagamento}") int minutosExpiracaoPagamento
-    ) {
-        this.reservaRepository = reservaRepository;
-        this.reservaAdicionalRepository = reservaAdicionalRepository;
-        this.pagamentoRepository = pagamentoRepository;
-        this.clienteRepository = clienteRepository;
-        this.localService = localService;
-        this.adicionalService = adicionalService;
-        this.gatewayPagamentoService = gatewayPagamentoService;
-        this.minutosExpiracaoPagamento = minutosExpiracaoPagamento;
-    }
+    @Value("${app.reserva.minutos-expiracao-pagamento}")
+    private final int minutosExpiracaoPagamento;
 
     @Transactional
     public ReservaCriadaResponse criarReserva(CriarReservaRequest request) {

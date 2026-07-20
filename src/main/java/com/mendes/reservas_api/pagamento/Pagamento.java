@@ -12,12 +12,16 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "pagamento")
+@Getter
+@Setter
 public class Pagamento {
 
     @Id
@@ -57,81 +61,5 @@ public class Pagamento {
     public Pagamento() {
         this.criadoEm = LocalDateTime.now();
         this.status = PagamentoStatus.PENDENTE;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Reserva getReserva() {
-        return reserva;
-    }
-
-    public void setReserva(Reserva reserva) {
-        this.reserva = reserva;
-    }
-
-    public BigDecimal getValor() {
-        return valor;
-    }
-
-    public void setValor(BigDecimal valor) {
-        this.valor = valor;
-    }
-
-    public PagamentoStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(PagamentoStatus status) {
-        this.status = status;
-    }
-
-    public MetodoPagamento getMetodo() {
-        return metodo;
-    }
-
-    public void setMetodo(MetodoPagamento metodo) {
-        this.metodo = metodo;
-    }
-
-    public String getGatewayPreferenceId() {
-        return gatewayPreferenceId;
-    }
-
-    public void setGatewayPreferenceId(String gatewayPreferenceId) {
-        this.gatewayPreferenceId = gatewayPreferenceId;
-    }
-
-    public String getCheckoutUrl() {
-        return checkoutUrl;
-    }
-
-    public void setCheckoutUrl(String checkoutUrl) {
-        this.checkoutUrl = checkoutUrl;
-    }
-
-    public LocalDateTime getCriadoEm() {
-        return criadoEm;
-    }
-
-    public LocalDateTime getExpiraEm() {
-        return expiraEm;
-    }
-
-    public void setExpiraEm(LocalDateTime expiraEm) {
-        this.expiraEm = expiraEm;
-    }
-
-    public LocalDateTime getPagoEm() {
-        return pagoEm;
-    }
-
-    public void setPagoEm(LocalDateTime pagoEm) {
-        this.pagoEm = pagoEm;
     }
 }

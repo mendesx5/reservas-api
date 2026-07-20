@@ -3,8 +3,7 @@ package com.mendes.reservas_api.pagamento.gateway;
 import com.mendes.reservas_api.common.exception.BusinessException;
 import com.mendes.reservas_api.pagamento.MetodoPagamento;
 import com.mendes.reservas_api.reserva.Reserva;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -12,24 +11,16 @@ import org.springframework.web.client.RestClientException;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class MercadoPagoService implements GatewayPagamentoService {
 
-    private final RestClient restClient;
+    private final RestClient mercadoPagoRestClient;
     private final MercadoPagoProperties properties;
-
-    public MercadoPagoService(MercadoPagoProperties properties) {
-        this.properties = properties;
-        this.restClient = RestClient.builder()
-                .baseUrl(properties.getBaseUrl())
-                .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + properties.getAccessToken())
-                .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-                .build();
-    }
 
     @Override
     public CobrancaCriada criarCobranca(Reserva reserva) {
         String referencia = reserva.getId().toString();
-        String urlRetorno = properties.getSuccessUrl() + "/" + reserva.getCodigoAcesso();
+        String urlRetorno = properties.successUrl() + "/" + reserva.getCodigoAcesso();
 
         MercadoPagoDtos.PreferenceRequest requisicao = new MercadoPagoDtos.PreferenceRequest(
                 List.of(new MercadoPagoDtos.ItemRequest(
@@ -39,13 +30,13 @@ public class MercadoPagoService implements GatewayPagamentoService {
                         "BRL"
                 )),
                 referencia,
-                properties.getNotificationUrl(),
+                properties.notificationUrl(),
                 new MercadoPagoDtos.BackUrls(urlRetorno, urlRetorno, urlRetorno),
                 "approved"
         );
 
         try {
-            MercadoPagoDtos.PreferenceResponse resposta = restClient.post()
+            MercadoPagoDtos.PreferenceResponse resposta = mercadoPagoRestClient.post()
                     .uri("/checkout/preferences")
                     .body(requisicao)
                     .retrieve()
@@ -64,7 +55,7 @@ public class MercadoPagoService implements GatewayPagamentoService {
     @Override
     public StatusPagamentoConsultado consultarPagamento(String paymentId) {
         try {
-            MercadoPagoDtos.PaymentResponse resposta = restClient.get()
+            MercadoPagoDtos.PaymentResponse resposta = mercadoPagoRestClient.get()
                     .uri("/v1/payments/{id}", paymentId)
                     .retrieve()
                     .body(MercadoPagoDtos.PaymentResponse.class);

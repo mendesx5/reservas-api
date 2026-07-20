@@ -3,6 +3,7 @@ package com.mendes.reservas_api.local;
 import com.mendes.reservas_api.local.dto.LocalRequest;
 import com.mendes.reservas_api.local.dto.LocalResponse;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -16,13 +17,10 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@RequiredArgsConstructor
 public class LocalController {
 
     private final LocalService localService;
-
-    public LocalController(LocalService localService) {
-        this.localService = localService;
-    }
 
     @GetMapping("/api/public/locais")
     public List<LocalResponse> listarPublico() {

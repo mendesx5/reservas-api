@@ -7,6 +7,7 @@ import com.mendes.reservas_api.pagamento.PagamentoRepository;
 import com.mendes.reservas_api.reserva.ReservaAdicionalRepository;
 import com.mendes.reservas_api.reserva.ReservaRepository;
 import com.mendes.reservas_api.reserva.ReservaStatus;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,21 +17,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class FinanceiroService {
 
     private final ReservaRepository reservaRepository;
     private final ReservaAdicionalRepository reservaAdicionalRepository;
     private final PagamentoRepository pagamentoRepository;
-
-    public FinanceiroService(
-            ReservaRepository reservaRepository,
-            ReservaAdicionalRepository reservaAdicionalRepository,
-            PagamentoRepository pagamentoRepository
-    ) {
-        this.reservaRepository = reservaRepository;
-        this.reservaAdicionalRepository = reservaAdicionalRepository;
-        this.pagamentoRepository = pagamentoRepository;
-    }
 
     @Transactional(readOnly = true)
     public ResumoFinanceiroResponse gerarResumo(String periodo) {

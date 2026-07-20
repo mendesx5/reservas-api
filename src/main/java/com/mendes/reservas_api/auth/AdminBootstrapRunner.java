@@ -1,33 +1,25 @@
 package com.mendes.reservas_api.auth;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
+@Slf4j
 public class AdminBootstrapRunner implements CommandLineRunner {
-
-    private static final Logger log = LoggerFactory.getLogger(AdminBootstrapRunner.class);
 
     private final UsuarioAdminRepository usuarioAdminRepository;
     private final PasswordEncoder passwordEncoder;
-    private final String emailBootstrap;
-    private final String senhaBootstrap;
 
-    public AdminBootstrapRunner(
-            UsuarioAdminRepository usuarioAdminRepository,
-            PasswordEncoder passwordEncoder,
-            @Value("${app.admin-bootstrap.email}") String emailBootstrap,
-            @Value("${app.admin-bootstrap.senha}") String senhaBootstrap
-    ) {
-        this.usuarioAdminRepository = usuarioAdminRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.emailBootstrap = emailBootstrap;
-        this.senhaBootstrap = senhaBootstrap;
-    }
+    @Value("${app.admin-bootstrap.email}")
+    private final String emailBootstrap;
+
+    @Value("${app.admin-bootstrap.senha}")
+    private final String senhaBootstrap;
 
     @Override
     public void run(String... args) {

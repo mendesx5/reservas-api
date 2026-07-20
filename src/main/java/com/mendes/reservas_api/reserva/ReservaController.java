@@ -5,6 +5,7 @@ import com.mendes.reservas_api.reserva.dto.ReservaAdminResponse;
 import com.mendes.reservas_api.reserva.dto.ReservaCriadaResponse;
 import com.mendes.reservas_api.reserva.dto.ReservaStatusResponse;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,13 +19,10 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
+@RequiredArgsConstructor
 public class ReservaController {
 
     private final ReservaService reservaService;
-
-    public ReservaController(ReservaService reservaService) {
-        this.reservaService = reservaService;
-    }
 
     @PostMapping("/api/public/reservas")
     public ResponseEntity<ReservaCriadaResponse> criar(@Valid @RequestBody CriarReservaRequest request) {

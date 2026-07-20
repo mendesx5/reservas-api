@@ -3,6 +3,7 @@ package com.mendes.reservas_api.adicional;
 import com.mendes.reservas_api.adicional.dto.AdicionalRequest;
 import com.mendes.reservas_api.adicional.dto.AdicionalResponse;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -16,13 +17,10 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@RequiredArgsConstructor
 public class AdicionalController {
 
     private final AdicionalService adicionalService;
-
-    public AdicionalController(AdicionalService adicionalService) {
-        this.adicionalService = adicionalService;
-    }
 
     @GetMapping("/api/public/adicionais")
     public List<AdicionalResponse> listarPublico() {

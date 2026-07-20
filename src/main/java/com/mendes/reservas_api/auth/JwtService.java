@@ -3,6 +3,8 @@ package com.mendes.reservas_api.auth;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -12,17 +14,20 @@ import java.time.Instant;
 import java.util.Date;
 
 @Service
+@RequiredArgsConstructor
 public class JwtService {
 
-    private final SecretKey chave;
+    @Value("${app.jwt.secret}")
+    private final String segredo;
+
+    @Value("${app.jwt.expiration-minutes}")
     private final long expiracaoMinutos;
 
-    public JwtService(
-            @Value("${app.jwt.secret}") String segredo,
-            @Value("${app.jwt.expiration-minutes}") long expiracaoMinutos
-    ) {
+    private SecretKey chave;
+
+    @PostConstruct
+    private void inicializarChave() {
         this.chave = Keys.hmacShaKeyFor(segredo.getBytes(StandardCharsets.UTF_8));
-        this.expiracaoMinutos = expiracaoMinutos;
     }
 
     public String gerarToken(String email) {

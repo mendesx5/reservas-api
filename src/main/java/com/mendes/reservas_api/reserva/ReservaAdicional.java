@@ -10,11 +10,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "reserva_adicional")
+@Getter
+@Setter
 public class ReservaAdicional {
 
     @Id
@@ -34,44 +38,4 @@ public class ReservaAdicional {
 
     @Column(nullable = false)
     private Integer quantidade;
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Reserva getReserva() {
-        return reserva;
-    }
-
-    public void setReserva(Reserva reserva) {
-        this.reserva = reserva;
-    }
-
-    public Adicional getAdicional() {
-        return adicional;
-    }
-
-    public void setAdicional(Adicional adicional) {
-        this.adicional = adicional;
-    }
-
-    public BigDecimal getPrecoCobrado() {
-        return precoCobrado;
-    }
-
-    public void setPrecoCobrado(BigDecimal precoCobrado) {
-        this.precoCobrado = precoCobrado;
-    }
-
-    public Integer getQuantidade() {
-        return quantidade;
-    }
-
-    public void setQuantidade(Integer quantidade) {
-        this.quantidade = quantidade;
-    }
 }

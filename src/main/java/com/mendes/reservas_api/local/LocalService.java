@@ -2,18 +2,16 @@ package com.mendes.reservas_api.local;
 
 import com.mendes.reservas_api.common.exception.ResourceNotFoundException;
 import com.mendes.reservas_api.local.dto.LocalRequest;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class LocalService {
 
     private final LocalRepository localRepository;
-
-    public LocalService(LocalRepository localRepository) {
-        this.localRepository = localRepository;
-    }
 
     public Local criar(LocalRequest request) {
         Local local = new Local();

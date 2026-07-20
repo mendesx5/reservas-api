@@ -2,18 +2,16 @@ package com.mendes.reservas_api.adicional;
 
 import com.mendes.reservas_api.adicional.dto.AdicionalRequest;
 import com.mendes.reservas_api.common.exception.ResourceNotFoundException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class AdicionalService {
 
     private final AdicionalRepository adicionalRepository;
-
-    public AdicionalService(AdicionalRepository adicionalRepository) {
-        this.adicionalRepository = adicionalRepository;
-    }
 
     public Adicional criar(AdicionalRequest request) {
         Adicional adicional = new Adicional();
