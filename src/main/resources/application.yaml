@@ -33,12 +33,8 @@ app:
   admin-bootstrap:
     email: ${ADMIN_EMAIL:}
     senha: ${ADMIN_PASSWORD:}
-  mercadopago:
-    access-token: ${MERCADOPAGO_ACCESS_TOKEN}
-    webhook-secret: ${MERCADOPAGO_WEBHOOK_SECRET}
-    base-url: ${MERCADOPAGO_BASE_URL:https://api.mercadopago.com}
-    notification-url: ${MERCADOPAGO_NOTIFICATION_URL}
-    success-url: ${FRONTEND_URL:http://localhost:5173}/reserva
+  pagamento:
+    whatsapp-numero: ${WHATSAPP_NUMERO:5584992197092}
 
 logging:
   level:

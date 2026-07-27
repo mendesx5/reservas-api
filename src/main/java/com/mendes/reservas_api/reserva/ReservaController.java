@@ -50,4 +50,10 @@ public class ReservaController {
         reservaService.cancelar(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/api/admin/reservas/{id}/confirmar-pagamento")
+    public ResponseEntity<Void> confirmarPagamento(@PathVariable Long id) {
+        reservaService.confirmarPagamentoManual(id, null);
+        return ResponseEntity.noContent().build();
+    }
 }

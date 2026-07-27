@@ -13,30 +13,28 @@ import com.mendes.reservas_api.pagamento.MetodoPagamento;
 import com.mendes.reservas_api.pagamento.Pagamento;
 import com.mendes.reservas_api.pagamento.PagamentoRepository;
 import com.mendes.reservas_api.pagamento.PagamentoStatus;
-import com.mendes.reservas_api.pagamento.gateway.CobrancaCriada;
-import com.mendes.reservas_api.pagamento.gateway.GatewayPagamentoService;
-import com.mendes.reservas_api.pagamento.gateway.StatusPagamentoConsultado;
 import com.mendes.reservas_api.reserva.dto.CriarReservaRequest;
 import com.mendes.reservas_api.reserva.dto.AdicionalSelecionadoRequest;
 import com.mendes.reservas_api.reserva.dto.ReservaAdminResponse;
 import com.mendes.reservas_api.reserva.dto.ReservaCriadaResponse;
 import com.mendes.reservas_api.reserva.dto.ReservaStatusResponse;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
 public class ReservaService {
 
     private final ReservaRepository reservaRepository;
@@ -45,10 +43,11 @@ public class ReservaService {
     private final ClienteRepository clienteRepository;
     private final LocalService localService;
     private final AdicionalService adicionalService;
-    private final GatewayPagamentoService gatewayPagamentoService;
-
     @Value("${app.reserva.minutos-expiracao-pagamento}")
     private final int minutosExpiracaoPagamento;
+
+    @Value("${app.pagamento.whatsapp-numero}")
+    private final String whatsappNumero;
 
     @Transactional
     public ReservaCriadaResponse criarReserva(CriarReservaRequest request) {
@@ -109,17 +108,15 @@ public class ReservaService {
             reservaAdicionalRepository.save(reservaAdicional);
         }
 
-        CobrancaCriada cobranca = gatewayPagamentoService.criarCobranca(reserva);
-
         Pagamento pagamento = new Pagamento();
         pagamento.setReserva(reserva);
         pagamento.setValor(valorTotal);
-        pagamento.setGatewayPreferenceId(cobranca.preferenceId());
-        pagamento.setCheckoutUrl(cobranca.checkoutUrl());
+        pagamento.setGatewayPreferenceId("WHATSAPP-" + reserva.getCodigoAcesso());
+        pagamento.setCheckoutUrl(criarLinkWhatsApp(reserva, selecionados, adicionaisDisponiveis));
         pagamento.setExpiraEm(LocalDateTime.now().plusMinutes(minutosExpiracaoPagamento));
         pagamento = pagamentoRepository.save(pagamento);
 
-        return new ReservaCriadaResponse(reserva.getCodigoAcesso(), cobranca.checkoutUrl(), valorTotal, pagamento.getExpiraEm());
+        return new ReservaCriadaResponse(reserva.getCodigoAcesso(), pagamento.getCheckoutUrl(), valorTotal, pagamento.getExpiraEm());
     }
 
     @Transactional(readOnly = true)
@@ -131,39 +128,44 @@ public class ReservaService {
     }
 
     @Transactional
-    public void confirmarPagamento(StatusPagamentoConsultado status) {
-        Long reservaId;
-        try {
-            reservaId = Long.valueOf(status.externalReference());
-        } catch (NumberFormatException | NullPointerException ex) {
-            log.warn("external_reference invalido recebido do gateway: {}", status.externalReference());
-            return;
-        }
-
-        Reserva reserva = reservaRepository.findById(reservaId).orElse(null);
-        if (reserva == null) {
-            log.warn("Reserva nao encontrada para confirmacao de pagamento, id={}", reservaId);
-            return;
-        }
-
+    public void confirmarPagamentoManual(Long id, MetodoPagamento metodo) {
+        Reserva reserva = reservaRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reserva nao encontrada"));
         if (reserva.getStatus() != ReservaStatus.AGUARDANDO_PAGAMENTO) {
-            return;
+            throw new BusinessException("Somente reservas aguardando pagamento podem ser confirmadas");
         }
-
-        if (!status.aprovado()) {
-            return;
-        }
-
         Pagamento pagamento = pagamentoRepository.findByReservaId(reserva.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Pagamento nao encontrado para a reserva"));
 
         pagamento.setStatus(PagamentoStatus.PAGO);
-        pagamento.setMetodo(status.metodo() != null ? status.metodo() : MetodoPagamento.PIX);
+        pagamento.setMetodo(metodo != null ? metodo : MetodoPagamento.PIX);
         pagamento.setPagoEm(LocalDateTime.now());
         pagamentoRepository.save(pagamento);
 
         reserva.setStatus(ReservaStatus.CONFIRMADA);
         reservaRepository.save(reserva);
+    }
+
+    private String criarLinkWhatsApp(
+            Reserva reserva,
+            List<AdicionalSelecionadoRequest> adicionaisSelecionados,
+            Map<Long, Adicional> adicionaisDisponiveis
+    ) {
+        String adicionais = adicionaisSelecionados.isEmpty()
+                ? "Nenhum"
+                : adicionaisSelecionados.stream()
+                .map(item -> item.quantidade() + "x " + adicionaisDisponiveis.get(item.adicionalId()).getNome())
+                .collect(Collectors.joining(", "));
+        String mensagem = "Olá! Acabei de solicitar a reserva #" + reserva.getId()
+                + " para " + reserva.getLocal().getNome()
+                + ".\nCliente: " + reserva.getCliente().getNome()
+                + ".\nData: " + reserva.getDataInicio().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
+                + " até " + reserva.getDataFim().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
+                + ".\nValor: R$ " + reserva.getValorTotal()
+                + ".\nAdicionais: " + adicionais
+                + ".\nGostaria de confirmar os dados para realizar o pagamento.";
+        return "https://wa.me/" + whatsappNumero.replaceAll("\\D", "")
+                + "?text=" + URLEncoder.encode(mensagem, StandardCharsets.UTF_8);
     }
 
     @Transactional(readOnly = true)

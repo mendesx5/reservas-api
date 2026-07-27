@@ -1,7 +1,7 @@
 # reservas-api
 
 Backend do sistema de reserva de espaco com adicionais, controle de conflito de horario
-e pagamento via gateway (PIX e cartao), construido em Java 21 e Spring Boot 3.5.16.
+e confirmacao manual de pagamento via WhatsApp, construido em Java 21 e Spring Boot 3.5.16.
 
 ## Como rodar localmente
 
@@ -52,7 +52,6 @@ GET  /api/public/adicionais
 POST /api/public/reservas
 GET  /api/public/reservas/{codigoAcesso}
 POST /api/auth/login
-POST /api/webhooks/pagamento
 ```
 
 Administrativas, exigem header `Authorization: Bearer {token}`:
@@ -61,6 +60,7 @@ Administrativas, exigem header `Authorization: Bearer {token}`:
 GET    /api/admin/reservas
 GET    /api/admin/reservas/{id}
 POST   /api/admin/reservas/{id}/cancelar
+POST   /api/admin/reservas/{id}/confirmar-pagamento
 POST   /api/admin/locais
 GET    /api/admin/locais
 PUT    /api/admin/locais/{id}
@@ -78,24 +78,20 @@ Nao existe tela de cadastro de admin. O primeiro usuario e criado automaticament
 subida da aplicacao a partir das variaveis `ADMIN_EMAIL` e `ADMIN_PASSWORD`, caso esse
 email ainda nao exista no banco.
 
-## Configuracao do gateway de pagamento
+## Pagamento via WhatsApp
 
-O projeto usa a API de Preferences (Checkout Pro) do Mercado Pago. E necessario:
-
-1. Criar uma aplicacao no painel de desenvolvedores do Mercado Pago
-2. Gerar o `MERCADOPAGO_ACCESS_TOKEN` (use o de teste/sandbox enquanto desenvolve)
-3. Configurar a URL publica do seu backend em producao como `notification_url`
-   (variavel `MERCADOPAGO_NOTIFICATION_URL`) no painel do Mercado Pago
-4. Copiar o segredo do webhook exibido no painel para `MERCADOPAGO_WEBHOOK_SECRET`
+Ao criar a reserva, o cliente e enviado para o WhatsApp configurado em
+`WHATSAPP_NUMERO`, com uma mensagem pronta contendo os dados e o valor da reserva.
+Depois de receber o pagamento, o administrador deve usar o botao **Confirmar pagamento**
+no painel para confirmar a reserva manualmente.
 
 ## Notas de seguranca
 
 - Senhas de admin sao armazenadas com hash BCrypt, nunca em texto puro
 - O cliente final nunca autentica: o acesso a reserva e feito por um codigo UUID
   no link (`codigoAcesso`), nao adivinhavel
-- Dados de cartao nunca trafegam pelo backend, ficam inteiramente na tela do gateway
-- O endpoint de webhook valida a assinatura enviada pelo Mercado Pago antes de
-  processar qualquer notificacao
+- Nenhum dado de pagamento e coletado pelo sistema; a combinacao e feita diretamente
+  entre cliente e administrador no WhatsApp
 - `spring.jpa.hibernate.ddl-auto` esta como `validate`: o schema e controlado
   exclusivamente pelas migrations do Flyway, nunca gerado automaticamente
 - Mensagens de erro genericas sao retornadas ao cliente em falhas inesperadas;

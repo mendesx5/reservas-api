@@ -33,13 +33,6 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.de(HttpStatus.BAD_REQUEST.value(), "REGRA_DE_NEGOCIO", ex.getMessage()));
     }
 
-    @ExceptionHandler(WebhookInvalidoException.class)
-    public ResponseEntity<ErrorResponse> tratarWebhookInvalido(WebhookInvalidoException ex) {
-        log.warn("Notificacao de webhook rejeitada: {}", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(ErrorResponse.de(HttpStatus.UNAUTHORIZED.value(), "WEBHOOK_INVALIDO", "Notificacao nao pode ser validada"));
-    }
-
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ErrorResponse> tratarCredenciaisInvalidas(BadCredentialsException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
