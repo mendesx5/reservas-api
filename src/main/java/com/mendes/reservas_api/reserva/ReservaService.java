@@ -49,6 +49,9 @@ public class ReservaService {
     @Value("${app.pagamento.whatsapp-numero}")
     private final String whatsappNumero;
 
+    @Value("${app.cors.allowed-origin}")
+    private final String frontendUrl;
+
     @Transactional
     public ReservaCriadaResponse criarReserva(CriarReservaRequest request) {
         if (!request.dataFim().isAfter(request.dataInicio())) {
@@ -66,10 +69,13 @@ public class ReservaService {
         }
 
         Cliente cliente = clienteRepository.findFirstByTelefoneOrderByIdDesc(request.telefoneCliente())
-                .orElseGet(Cliente::new);
-        cliente.setNome(request.nomeCliente());
-        cliente.setTelefone(request.telefoneCliente());
-        cliente.setEmail(request.emailCliente());
+                .orElseGet(() -> {
+                    Cliente novo = new Cliente();
+                    novo.setNome(request.nomeCliente());
+                    novo.setTelefone(request.telefoneCliente());
+                    novo.setEmail(request.emailCliente());
+                    return novo;
+                });
         cliente = clienteRepository.save(cliente);
 
         List<AdicionalSelecionadoRequest> selecionados = request.adicionais() != null ? request.adicionais() : List.of();
@@ -156,6 +162,7 @@ public class ReservaService {
                 : adicionaisSelecionados.stream()
                 .map(item -> item.quantidade() + "x " + adicionaisDisponiveis.get(item.adicionalId()).getNome())
                 .collect(Collectors.joining(", "));
+        String linkAcompanhamento = frontendUrl + "/reserva/" + reserva.getCodigoAcesso();
         String mensagem = "Olá! Acabei de solicitar a reserva #" + reserva.getId()
                 + " para " + reserva.getLocal().getNome()
                 + ".\nCliente: " + reserva.getCliente().getNome()
@@ -163,7 +170,8 @@ public class ReservaService {
                 + " até " + reserva.getDataFim().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
                 + ".\nValor: R$ " + reserva.getValorTotal()
                 + ".\nAdicionais: " + adicionais
-                + ".\nGostaria de confirmar os dados para realizar o pagamento.";
+                + ".\nGostaria de confirmar os dados para realizar o pagamento."
+                + "\n\nLink para acompanhar minha reserva: " + linkAcompanhamento;
         return "https://wa.me/" + whatsappNumero.replaceAll("\\D", "")
                 + "?text=" + URLEncoder.encode(mensagem, StandardCharsets.UTF_8);
     }
